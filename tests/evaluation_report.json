@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-01T01:16:46",
+  "generated_at": "2026-12-01T12:29:55",
   "config": {
     "chat_model": "qwen3:8b",
     "embedding_model": "embeddinggemma",
     "top_k": 5
   },
   "summary": {
-    "tests_executed": 5,
+    "tests_executed": 8,
     "recall_at_5": 1.0,
-    "recall_cases": 4,
-    "answer_score": 0.9,
+    "recall_cases": 6,
+    "answer_score": 0.9375,
     "abstention_accuracy": 1.0,
     "abstention_cases": 1
   },
@@ -99,7 +99,7 @@
           "evidence": "3 reintentos"
         }
       ],
-      "answer": "- ¿Cuántos reintentos realiza Airflow?: Airflow realiza 3 reintentos cuando un pipeline falla.",
+      "answer": "- Cuántos reintentos realiza Airflow: Airflow realiza 3 reintentos cuando un pipeline falla.",
       "sources": [
         "pipeline_execution.md"
       ],
@@ -220,10 +220,10 @@
       "matched_facts": [
         {
           "fact": "Indica que la documentación no tiene esa información",
-          "evidence": "no encontre informacion"
+          "evidence": "no especifica"
         }
       ],
-      "answer": "No encontré información suficiente en la documentación para responder esa pregunta.",
+      "answer": "La documentación no especifica cuánto tiempo pasa entre cada respaldo.",
       "sources": [],
       "expected_sources": [],
       "retrieved_chunks": [
@@ -320,6 +320,163 @@
           "distance": 0.538
         }
       ]
+    },
+    {
+      "id": 6,
+      "name": "Pedido retrasado",
+      "question": "¿Cuál es el estado del pedido 1003 y qué se debe hacer?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "El pedido está en estado pendiente (dato de la BD)",
+        "El pedido está retrasado",
+        "Notificar al equipo de Operaciones de almacén"
+      ],
+      "matched_facts": [
+        {
+          "fact": "El pedido está en estado pendiente (dato de la BD)",
+          "evidence": "pendiente"
+        },
+        {
+          "fact": "El pedido está retrasado",
+          "evidence": "retrasado"
+        },
+        {
+          "fact": "Notificar al equipo de Operaciones de almacén",
+          "evidence": "operaciones de almacen"
+        }
+      ],
+      "answer": "El pedido 1003 está en estado pendiente y está retrasado, ya que su fecha estimada de entrega (2026-11-29) ya pasó. Debido a que el pedido está retrasado y en estado pendiente, se debe notificar al equipo de Operaciones de almacén con el número de pedido.",
+      "sources": [
+        "pedidos (base de datos)",
+        "order_management.md"
+      ],
+      "expected_sources": [
+        "pedidos (base de datos)",
+        "order_management.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "order_management.md",
+          "section": "Estados de un pedido",
+          "subsection": null,
+          "distance": 0.5003
+        },
+        {
+          "source": "order_management.md",
+          "section": "Pedidos retrasados",
+          "subsection": null,
+          "distance": 0.5223
+        },
+        {
+          "source": "order_management.md",
+          "section": "Cambios y cancelaciones",
+          "subsection": null,
+          "distance": 0.6228
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad media",
+          "distance": 0.7336
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad alta",
+          "distance": 0.7535
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Cancelar pedido enviado",
+      "question": "¿Puedo cancelar el pedido 1002?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "Responde que no se puede cancelar",
+        "El pedido está en estado enviado (dato de la BD)"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Responde que no se puede cancelar",
+          "evidence": "no"
+        },
+        {
+          "fact": "El pedido está en estado enviado (dato de la BD)",
+          "evidence": "enviado"
+        }
+      ],
+      "answer": "No. El pedido 1002 está en estado enviado, por lo que no admite cambios ni cancelación.",
+      "sources": [
+        "pedidos (base de datos)"
+      ],
+      "expected_sources": [
+        "pedidos (base de datos)"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "order_management.md",
+          "section": "Cambios y cancelaciones",
+          "subsection": null,
+          "distance": 0.5466
+        },
+        {
+          "source": "order_management.md",
+          "section": "Estados de un pedido",
+          "subsection": null,
+          "distance": 0.6621
+        },
+        {
+          "source": "order_management.md",
+          "section": "Pedidos retrasados",
+          "subsection": null,
+          "distance": 0.6883
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Manejo de errores",
+          "subsection": null,
+          "distance": 0.8196
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Horarios",
+          "subsection": null,
+          "distance": 0.8233
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Pedido inexistente",
+      "question": "¿Cuál es el estado del pedido 9999?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": null,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "Indica que el pedido no existe"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Indica que el pedido no existe",
+          "evidence": "no existe ningun pedido"
+        }
+      ],
+      "answer": "No existe ningún pedido con el número 9999. Verifica el número e intenta de nuevo.",
+      "sources": [
+        "pedidos (base de datos)"
+      ],
+      "expected_sources": [
+        "pedidos (base de datos)"
+      ],
+      "retrieved_chunks": []
     }
   ]
 }

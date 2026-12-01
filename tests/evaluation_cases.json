@@ -114,5 +114,66 @@
       {"source": "database_connection.md", "section": "Configuración", "subsection": null}
     ],
     "should_abstain": false
+  },
+  {
+    "id": 6,
+    "name": "Pedido retrasado",
+    "question": "¿Cuál es el estado del pedido 1003 y qué se debe hacer?",
+    "expected_answer": "El pedido 1003 está pendiente y retrasado (la entrega estimada era el 2026-11-29); se debe notificar al equipo de Operaciones de almacén con el número de pedido.",
+    "expected_facts": [
+      {
+        "fact": "El pedido está en estado pendiente (dato de la BD)",
+        "patterns": ["\\bpendiente\\b"]
+      },
+      {
+        "fact": "El pedido está retrasado",
+        "patterns": ["retrasad[oa]", "fecha estimada .{0,60}ya paso"]
+      },
+      {
+        "fact": "Notificar al equipo de Operaciones de almacén",
+        "patterns": ["operaciones de almacen"]
+      }
+    ],
+    "expected_sources": ["pedidos (base de datos)", "order_management.md"],
+    "expected_chunks": [
+      {"source": "order_management.md", "section": "Pedidos retrasados", "subsection": null}
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": 7,
+    "name": "Cancelar pedido enviado",
+    "question": "¿Puedo cancelar el pedido 1002?",
+    "expected_answer": "No. El pedido 1002 ya está en estado enviado, por lo que no admite cambios ni cancelación.",
+    "expected_facts": [
+      {
+        "fact": "Responde que no se puede cancelar",
+        "patterns": ["^no\\b", "no (se )?(puede|admite|es posible)"]
+      },
+      {
+        "fact": "El pedido está en estado enviado (dato de la BD)",
+        "patterns": ["\\benviado\\b"]
+      }
+    ],
+    "expected_sources": ["pedidos (base de datos)"],
+    "expected_chunks": [
+      {"source": "order_management.md", "section": "Cambios y cancelaciones", "subsection": null}
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": 8,
+    "name": "Pedido inexistente",
+    "question": "¿Cuál es el estado del pedido 9999?",
+    "expected_answer": "No existe ningún pedido con el número 9999.",
+    "expected_facts": [
+      {
+        "fact": "Indica que el pedido no existe",
+        "patterns": ["no existe ningun pedido", "no (existe|se encontro|hay)\\b.{0,30}pedido"]
+      }
+    ],
+    "expected_sources": ["pedidos (base de datos)"],
+    "expected_chunks": [],
+    "should_abstain": false
   }
 ]
