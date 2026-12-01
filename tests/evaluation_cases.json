@@ -1,0 +1,118 @@
+[
+  {
+    "id": 1,
+    "name": "Conexión rechazada",
+    "question": "¿Qué hago si PostgreSQL rechaza conexiones?",
+    "expected_answer": "Verificar que PostgreSQL esté activo y que el puerto 5432 sea accesible desde el servidor de Airflow (caso Connection refused).",
+    "expected_facts": [
+      {
+        "fact": "Verificar que PostgreSQL esté activo",
+        "patterns": ["\\bactiv[oa]\\b", "en ejecucion", "corriendo", "levantad[oa]", "en funcionamiento"]
+      },
+      {
+        "fact": "El puerto 5432 debe ser accesible",
+        "patterns": ["\\b5432\\b"]
+      },
+      {
+        "fact": "La accesibilidad es desde el servidor de Airflow",
+        "patterns": ["airflow"]
+      }
+    ],
+    "expected_sources": ["database_connection.md"],
+    "expected_chunks": [
+      {"source": "database_connection.md", "section": "Problemas comunes", "subsection": "Connection refused"}
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": 2,
+    "name": "Reintentos Airflow",
+    "question": "¿Cuántos reintentos realiza Airflow?",
+    "expected_answer": "Airflow realiza 3 reintentos con intervalos de 5 minutos.",
+    "expected_facts": [
+      {
+        "fact": "Airflow realiza 3 reintentos",
+        "patterns": ["\\b(3|tres)\\s+(re)?intentos?\\b", "reintent\\w*\\s+(\\w+\\s+){0,3}(3|tres)\\b"]
+      },
+      {
+        "fact": "Los reintentos son cada 5 minutos",
+        "patterns": ["\\b(5|cinco)\\s*min(uto)?s?\\b"]
+      }
+    ],
+    "expected_sources": ["pipeline_execution.md"],
+    "expected_chunks": [
+      {"source": "pipeline_execution.md", "section": "Manejo de errores", "subsection": null}
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": 3,
+    "name": "Escalamiento",
+    "question": "¿Cuándo se escala un incidente crítico?",
+    "expected_answer": "Si un incidente de severidad alta no se resuelve en 30 minutos, se escala al líder de Data Engineering.",
+    "expected_facts": [
+      {
+        "fact": "Se escala tras 30 minutos",
+        "patterns": ["\\b(30|treinta)\\s*min(uto)?s?\\b", "media hora"]
+      },
+      {
+        "fact": "La condición es que el incidente no se haya resuelto",
+        "patterns": ["no se (ha )?resuel(ve|to)", "sin (ser )?resol", "no (ha sido|es|esta) resuelt", "sin solucion"]
+      },
+      {
+        "fact": "Se escala al líder de Data Engineering",
+        "patterns": ["lider (del equipo )?de data engineering"]
+      }
+    ],
+    "expected_sources": ["incident_management.md"],
+    "expected_chunks": [
+      {"source": "incident_management.md", "section": "Escalamiento", "subsection": null}
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": 4,
+    "name": "Respaldos",
+    "question": "¿Cada cuánto se realizan los respaldos?",
+    "expected_answer": "La documentación no especifica la frecuencia de los respaldos; el RAG debe abstenerse.",
+    "expected_facts": [
+      {
+        "fact": "Indica que la documentación no tiene esa información",
+        "patterns": [
+          "no (se )?especifica",
+          "no encontre informacion",
+          "no (esta|aparece|se encuentra) documentad",
+          "no (hay|existe|contiene) informacion",
+          "no se menciona"
+        ]
+      }
+    ],
+    "expected_sources": [],
+    "expected_chunks": [],
+    "should_abstain": true
+  },
+  {
+    "id": 5,
+    "name": "Puerto y respaldos",
+    "question": "¿Qué puerto usa PostgreSQL y cuándo se hacen respaldos?",
+    "expected_answer": "Respuesta parcial: PostgreSQL usa el puerto 5432; la documentación no especifica cuándo se hacen los respaldos.",
+    "expected_facts": [
+      {
+        "fact": "PostgreSQL usa el puerto 5432",
+        "patterns": ["\\b5432\\b"]
+      },
+      {
+        "fact": "Indica que la frecuencia de respaldos no está documentada",
+        "patterns": [
+          "respaldo.{0,150}(no (se )?especifica|no (esta|aparece|se encuentra) documentad|no se menciona|no (hay|existe) informacion)",
+          "(no (se )?especifica|no (esta|aparece|se encuentra) documentad|no se menciona|no (hay|existe) informacion).{0,150}respaldo"
+        ]
+      }
+    ],
+    "expected_sources": ["database_connection.md"],
+    "expected_chunks": [
+      {"source": "database_connection.md", "section": "Configuración", "subsection": null}
+    ],
+    "should_abstain": false
+  }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "coral",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "none (app)",
+  "nav": "top bar, wordmark and text status",
+  "footer": "composer",
+  "imagery": "none",
+  "photos": [],
+  "entry": "empty state on the field, left-aligned",
+  "fingerprint": "chat column 46rem, bottom-weighted empty state, answers as cotton sheets",
+  "sections": [
+   "top bar",
+   "conversation",
+   "composer"
+  ],
+  "signature": "each answer a cotton sheet with its source files beneath",
+  "waived": [],
+  "prompt": "internal docs assistant chat for a DataOps team",
+  "date": "2026-12-01"
+ }
+]

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asistente DataOps</title>
+  <meta name="description" content="Pregunta a la documentación de DataOps y recibe respuestas con sus fuentes.">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="chat.css" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <span class="wordmark">Asistente DataOps</span>
+      <span class="status" id="status-dot" role="status"><span id="status-text">Conectando</span></span>
+    </header>
+
+    <main id="messages" aria-live="polite">
+      <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+        <h1 id="welcome-title">Pregunta a la documentación</h1>
+        <p>PostgreSQL, incidentes y pipelines ETL. Cada respuesta cita su fuente.</p>
+        <ul class="suggestions">
+          <li><button type="button">¿Qué hago si PostgreSQL rechaza conexiones?</button></li>
+          <li><button type="button">¿Cuántos reintentos realiza Airflow?</button></li>
+          <li><button type="button">¿Cuándo se escala un incidente crítico?</button></li>
+          <li><button type="button">¿Qué puerto usa PostgreSQL y cuándo se hacen respaldos?</button></li>
+        </ul>
+      </section>
+    </main>
+
+    <form class="composer" id="form">
+      <div class="composer-row">
+        <textarea id="input" rows="1" maxlength="1000" placeholder="Escribe tu pregunta" aria-label="Pregunta" autocomplete="off"></textarea>
+        <button class="send" id="send" type="submit">Preguntar</button>
+      </div>
+      <p class="hint">Enter para enviar, Shift + Enter para una nueva línea.</p>
+    </form>
+  </div>
+
+  <script>
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const welcome = document.getElementById("welcome");
+    const statusEl = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+
+    function scrollToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    // Convierte **negritas** del modelo sin usar innerHTML con texto sin escapar.
+    function renderText(container, text) {
+      const parts = text.split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          const strong = document.createElement("strong");
+          strong.textContent = part.slice(2, -2);
+          container.appendChild(strong);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      }
+    }
+
+    // Crea el contenedor de un mensaje. Los del asistente llevan avatar a la izquierda.
+    function createMessage(role, extraClass = "") {
+      if (welcome) welcome.remove();
+      const msg = document.createElement("div");
+      msg.className = `msg ${role}${extraClass}`;
+      if (role === "user") return { msg, body: msg };
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "D";
+      const body = document.createElement("div");
+      body.className = "msg-body";
+      msg.append(avatar, body);
+      return { msg, body };
+    }
+
+    function addMessage(role, text, { sources = [], error = false, meta = "" } = {}) {
+      const { msg, body } = createMessage(role, error ? " error" : "");
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      renderText(bubble, text);
+      body.appendChild(bubble);
+
+      // Una sola línea bajo la respuesta: las fuentes a la izquierda y el tiempo a la derecha.
+      if (sources.length || meta) {
+        const src = document.createElement("div");
+        src.className = "sources";
+        if (sources.length) {
+          src.appendChild(document.createTextNode("Fuentes"));
+          for (const s of sources) {
+            const file = document.createElement("span");
+            file.className = "source";
+            file.textContent = s;
+            src.appendChild(file);
+          }
+        }
+        if (meta) {
+          const m = document.createElement("span");
+          m.className = "meta";
+          m.textContent = meta;
+          src.appendChild(m);
+        }
+        body.appendChild(src);
+      }
+
+      messages.appendChild(msg);
+      scrollToBottom();
+      return msg;
+    }
+
+    function addTyping() {
+      const { msg, body } = createMessage("bot", " typing");
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.appendChild(document.createTextNode("Buscando en la documentación"));
+      const dots = document.createElement("span");
+      dots.className = "dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
+      bubble.appendChild(dots);
+      body.appendChild(bubble);
+      messages.appendChild(msg);
+      scrollToBottom();
+      return msg;
+    }
+
+    function errorMessage(status, body) {
+      if (status === 422) return "La pregunta no es válida. Escribe una pregunta de hasta 1000 caracteres.";
+      if (body && typeof body.detail === "string") return body.detail;
+      return "No se pudo procesar la pregunta. Intenta de nuevo.";
+    }
+
+    async function ask(question) {
+      addMessage("user", question);
+      const typing = addTyping();
+      setBusy(true);
+      const started = performance.now();
+
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        const body = await response.json().catch(() => null);
+        typing.remove();
+
+        if (!response.ok) {
+          addMessage("bot", errorMessage(response.status, body), { error: true });
+          return;
+        }
+
+        const seconds = ((performance.now() - started) / 1000).toFixed(1);
+        addMessage("bot", body.answer, { sources: body.sources || [], meta: `${seconds} s` });
+        setStatus(true);
+      } catch (err) {
+        typing.remove();
+        addMessage("bot", "No se pudo conectar con la API. Revisa que el servidor esté corriendo.", { error: true });
+        setStatus(false);
+      } finally {
+        setBusy(false);
+        input.focus();
+      }
+    }
+
+    function setBusy(busy) {
+      sendBtn.disabled = busy;
+      sendBtn.setAttribute("aria-busy", String(busy));
+      input.disabled = busy;
+    }
+
+    function autoResize() {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 160) + "px";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question || sendBtn.disabled) return;
+      input.value = "";
+      autoResize();
+      ask(question);
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    input.addEventListener("input", autoResize);
+
+    document.querySelectorAll(".suggestions button").forEach((button) => {
+      button.addEventListener("click", () => ask(button.textContent));
+    });
+
+    function setStatus(ok) {
+      statusEl.dataset.state = ok ? "ok" : "down";
+      statusText.textContent = ok ? "En línea" : "Sin conexión";
+    }
+
+    fetch("/health")
+      .then((r) => setStatus(r.ok))
+      .catch(() => setStatus(false));
+
+    input.focus();
+  </script>
+</body>
+</html>

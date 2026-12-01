@@ -1,0 +1,325 @@
+{
+  "generated_at": "2026-12-01T01:16:46",
+  "config": {
+    "chat_model": "qwen3:8b",
+    "embedding_model": "embeddinggemma",
+    "top_k": 5
+  },
+  "summary": {
+    "tests_executed": 5,
+    "recall_at_5": 1.0,
+    "recall_cases": 4,
+    "answer_score": 0.9,
+    "abstention_accuracy": 1.0,
+    "abstention_cases": 1
+  },
+  "tests": [
+    {
+      "id": 1,
+      "name": "Conexión rechazada",
+      "question": "¿Qué hago si PostgreSQL rechaza conexiones?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "Verificar que PostgreSQL esté activo",
+        "El puerto 5432 debe ser accesible",
+        "La accesibilidad es desde el servidor de Airflow"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Verificar que PostgreSQL esté activo",
+          "evidence": "activo"
+        },
+        {
+          "fact": "El puerto 5432 debe ser accesible",
+          "evidence": "5432"
+        },
+        {
+          "fact": "La accesibilidad es desde el servidor de Airflow",
+          "evidence": "airflow"
+        }
+      ],
+      "answer": "- Verificar que PostgreSQL esté activo y que el puerto 5432 sea accesible desde el servidor de Airflow.  \n- Revisar las reglas de firewall y la conectividad de red.  \n- Verificar que las credenciales estén correctamente configuradas en las variables de entorno.",
+      "sources": [
+        "database_connection.md"
+      ],
+      "expected_sources": [
+        "database_connection.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Connection refused",
+          "distance": 0.2994
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Authentication failed",
+          "distance": 0.3674
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Connection timeout",
+          "distance": 0.3715
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Configuración",
+          "subsection": null,
+          "distance": 0.4685
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Descripción",
+          "subsection": null,
+          "distance": 0.5026
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Reintentos Airflow",
+      "question": "¿Cuántos reintentos realiza Airflow?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 0.5,
+      "expected_facts": [
+        "Airflow realiza 3 reintentos",
+        "Los reintentos son cada 5 minutos"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Airflow realiza 3 reintentos",
+          "evidence": "3 reintentos"
+        }
+      ],
+      "answer": "- ¿Cuántos reintentos realiza Airflow?: Airflow realiza 3 reintentos cuando un pipeline falla.",
+      "sources": [
+        "pipeline_execution.md"
+      ],
+      "expected_sources": [
+        "pipeline_execution.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "pipeline_execution.md",
+          "section": "Manejo de errores",
+          "subsection": null,
+          "distance": 0.3277
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Connection refused",
+          "distance": 0.5966
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Descripción",
+          "subsection": null,
+          "distance": 0.6052
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Procedimiento",
+          "subsection": null,
+          "distance": 0.6121
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Horarios",
+          "subsection": null,
+          "distance": 0.6308
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Escalamiento",
+      "question": "¿Cuándo se escala un incidente crítico?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "Se escala tras 30 minutos",
+        "La condición es que el incidente no se haya resuelto",
+        "Se escala al líder de Data Engineering"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Se escala tras 30 minutos",
+          "evidence": "30 minutos"
+        },
+        {
+          "fact": "La condición es que el incidente no se haya resuelto",
+          "evidence": "no se resuelve"
+        },
+        {
+          "fact": "Se escala al líder de Data Engineering",
+          "evidence": "lider de data engineering"
+        }
+      ],
+      "answer": "- ¿Cuándo se escala un incidente crítico?: Si un incidente de severidad alta no se resuelve en 30 minutos, escalar al líder de Data Engineering.",
+      "sources": [
+        "incident_management.md"
+      ],
+      "expected_sources": [
+        "incident_management.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "incident_management.md",
+          "section": "Escalamiento",
+          "subsection": null,
+          "distance": 0.4089
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad alta",
+          "distance": 0.438
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad media",
+          "distance": 0.5759
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Procedimiento",
+          "subsection": null,
+          "distance": 0.6259
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Manejo de errores",
+          "subsection": null,
+          "distance": 0.6471
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Respaldos",
+      "question": "¿Cada cuánto se realizan los respaldos?",
+      "should_abstain": true,
+      "abstained": true,
+      "recall_at_5": null,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "Indica que la documentación no tiene esa información"
+      ],
+      "matched_facts": [
+        {
+          "fact": "Indica que la documentación no tiene esa información",
+          "evidence": "no encontre informacion"
+        }
+      ],
+      "answer": "No encontré información suficiente en la documentación para responder esa pregunta.",
+      "sources": [],
+      "expected_sources": [],
+      "retrieved_chunks": [
+        {
+          "source": "pipeline_execution.md",
+          "section": "Manejo de errores",
+          "subsection": null,
+          "distance": 0.64
+        },
+        {
+          "source": "pipeline_execution.md",
+          "section": "Horarios",
+          "subsection": null,
+          "distance": 0.6687
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad media",
+          "distance": 0.7431
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Clasificación de incidentes",
+          "subsection": "Severidad alta",
+          "distance": 0.7646
+        },
+        {
+          "source": "incident_management.md",
+          "section": "Escalamiento",
+          "subsection": null,
+          "distance": 0.7658
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Puerto y respaldos",
+      "question": "¿Qué puerto usa PostgreSQL y cuándo se hacen respaldos?",
+      "should_abstain": false,
+      "abstained": false,
+      "recall_at_5": 1.0,
+      "answer_score": 1.0,
+      "expected_facts": [
+        "PostgreSQL usa el puerto 5432",
+        "Indica que la frecuencia de respaldos no está documentada"
+      ],
+      "matched_facts": [
+        {
+          "fact": "PostgreSQL usa el puerto 5432",
+          "evidence": "5432"
+        },
+        {
+          "fact": "Indica que la frecuencia de respaldos no está documentada",
+          "evidence": "respaldos: la documentacion disponible no especifica"
+        }
+      ],
+      "answer": "- Puerto que usa PostgreSQL: 5432.  \n- Cuándo se hacen respaldos: la documentación disponible no especifica cuándo se hacen respaldos.",
+      "sources": [
+        "database_connection.md"
+      ],
+      "expected_sources": [
+        "database_connection.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "database_connection.md",
+          "section": "Configuración",
+          "subsection": null,
+          "distance": 0.3891
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Descripción",
+          "subsection": null,
+          "distance": 0.4101
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Connection refused",
+          "distance": 0.4332
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Connection timeout",
+          "distance": 0.4999
+        },
+        {
+          "source": "database_connection.md",
+          "section": "Problemas comunes",
+          "subsection": "Authentication failed",
+          "distance": 0.538
+        }
+      ]
+    }
+  ]
+}

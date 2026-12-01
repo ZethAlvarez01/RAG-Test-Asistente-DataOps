@@ -1,0 +1,31 @@
+# PostgreSQL 19 + pgvector para el RAG.
+# Lee DB_USER, DB_PASSWORD, DB_NAME y DB_PORT del archivo .env de la raíz.
+#
+#   docker compose up -d       # levantar
+#   docker compose down        # detener (conserva los datos)
+#   docker compose down -v     # detener y borrar los datos
+
+name: dataops-rag
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg19-trixie
+    environment:
+      POSTGRES_USER: ${DB_USER:-rag_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+      POSTGRES_DB: ${DB_NAME:-dataops_rag}
+    ports:
+      # Solo accesible desde esta máquina. 5433 evita chocar con un PostgreSQL local en 5432.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

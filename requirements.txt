@@ -1,0 +1,15 @@
+# API
+fastapi==0.115.12
+uvicorn==0.34.2
+pydantic==2.14.1
+
+# RAG: base de datos vectorial y modelos
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+numpy==2.5.5
+ollama==0.6.3
+httpx==0.29.0
+python-dotenv==1.2.4
+
+# Pruebas
+pytest==9.2.0
